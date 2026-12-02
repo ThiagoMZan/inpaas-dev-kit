@@ -1545,13 +1545,18 @@ async function downloadEntityForWorkspace(workspaceFolder, name) {
   (labelsResult || []).forEach(function (row) {
       const key = String(row.key || '').toLowerCase();
       if (!key) return;
-      downloaded.labels[key] = { key: key, text: row.text || key, pending: false };
+      downloaded.labels[key] = {
+        key: key,
+        text: row.text || key,
+        translations: row.translations && typeof row.translations === 'object' ? row.translations : {},
+        pending: false
+      };
   });
   [labelPrefix].concat((downloaded.attributes || []).map(function (attribute) {
     return labelPrefix + '.' + String(attribute.name || '').toLowerCase();
   })).forEach(function (key) {
     key = String(key).toLowerCase();
-    if (!downloaded.labels[key]) downloaded.labels[key] = { key: key, text: key, pending: false };
+    if (!downloaded.labels[key]) downloaded.labels[key] = { key: key, text: key, translations: {}, pending: false };
   });
   if (!downloaded.title) downloaded.title = downloaded.labels[labelPrefix].text;
   downloaded.attributes.forEach(function (attribute) {
@@ -1662,8 +1667,8 @@ async function createEntity(context, targetUri) {
     attributes: [{ name: primaryKey, type: 'Long', alias: 'id', required: true, searchable: false, primaryKey: true, moduleId: module.id, audit: true, title: 'Código' }],
     labels: {}
   };
-  model.labels[labelPrefix] = { key: labelPrefix, text: labelPrefix, pending: false };
-  model.labels[labelPrefix + '.' + primaryKey.toLowerCase()] = { key: labelPrefix + '.' + primaryKey.toLowerCase(), text: 'Código', pending: true };
+  model.labels[labelPrefix] = { key: labelPrefix, text: labelPrefix, translations: {}, pending: true };
+  model.labels[labelPrefix + '.' + primaryKey.toLowerCase()] = { key: labelPrefix + '.' + primaryKey.toLowerCase(), text: 'Código', translations: {}, pending: true };
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
   await fs.promises.writeFile(filePath, JSON.stringify(model, null, 2) + '\n', 'utf8');
   await openEntityEditor(vscode.Uri.file(filePath));

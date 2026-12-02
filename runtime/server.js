@@ -82,6 +82,7 @@ function copyRequestHeaders(request) {
     'connection',
     'content-length',
     'cookie',
+    'expect',
     'host',
     'origin',
     'referer',
